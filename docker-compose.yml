@@ -31,6 +31,10 @@ services:
       target: dev
     container_name: symfony_php
     restart: unless-stopped
+    environment:
+      # Defaults to dev (debug toolbar + profiler). Set APP_ENV=prod in .env on
+      # a publicly reachable host so /_profiler isn't exposed.
+      APP_ENV: ${APP_ENV:-dev}
     volumes:
       - ./:/var/www/html
       # Same external card-image dir, mounted read-write here so the
