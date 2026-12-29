@@ -87,7 +87,7 @@ WORKDIR /var/www/html
 COPY --from=vendor /var/www/html/vendor ./vendor
 
 # Dependency layer: cached unless package manifests change.
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 
 # Everything Encore + Tailwind need to produce and purge the bundle.
