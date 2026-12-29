@@ -80,7 +80,7 @@ RUN composer install \
 #    ux-turbo is a `file:vendor/...` dependency and Encore reads the Stimulus /
 #    Turbo assets straight out of vendor/, so vendor is brought in first.
 # -----------------------------------------------------------------------------
-FROM node:18-alpine AS assets
+FROM node:22-alpine AS assets
 
 WORKDIR /var/www/html
 
