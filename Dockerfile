@@ -80,14 +80,14 @@ RUN composer install \
 #    ux-turbo is a `file:vendor/...` dependency and Encore reads the Stimulus /
 #    Turbo assets straight out of vendor/, so vendor is brought in first.
 # -----------------------------------------------------------------------------
-FROM node:18-alpine AS assets
+FROM node:22-alpine AS assets
 
 WORKDIR /var/www/html
 
 COPY --from=vendor /var/www/html/vendor ./vendor
 
 # Dependency layer: cached unless package manifests change.
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 
 # Everything Encore + Tailwind need to produce and purge the bundle.
