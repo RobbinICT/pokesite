@@ -116,6 +116,31 @@
         @apply col-span-full mb-1 mt-4 flex items-center gap-3 first:mt-0;
     }
 
+    /* Wishlist hints that a .hide-wishlist ancestor hides; .collection-only
+       elements stand in for them while hidden */
+    .hide-wishlist .wishlist-only,
+    .hide-wishlist .pk-card--muted,
+    .collection-only {
+        @apply hidden;
+    }
+
+    .hide-wishlist .collection-only {
+        @apply inline;
+    }
+
+    .wishlist-toggle {
+        @apply inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white;
+    }
+
+    .wishlist-toggle__switch {
+        @apply relative h-5 w-9 rounded-full bg-gray-300 transition-colors dark:bg-gray-700
+               after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:content-[''];
+    }
+
+    .wishlist-toggle[aria-pressed="true"] .wishlist-toggle__switch {
+        @apply bg-pokered after:translate-x-4;
+    }
+
     /* A collapsible series: <details> with the header as its <summary> */
     .series-group {
         @apply mt-4 scroll-mt-20 first:mt-0;

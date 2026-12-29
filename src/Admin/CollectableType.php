@@ -36,6 +36,15 @@ interface CollectableType
     /** Hex color that sets this collectable apart in the admin, e.g. on the Tools page */
     public function getAccentColor(): string;
 
+    /** Doctrine findBy criteria for the sidebar count, e.g. only owned items */
+    public function getCountCriteria(): array;
+
+    /**
+     * Optional second sidebar count shown as "+n", e.g. the wishlist.
+     * @return array{label: string, criteria: array}|null
+     */
+    public function getExtraCount(): ?array;
+
     /**
      * Type-specific counts for the Tools health summary, next to the generic
      * image checks. "filter" holds admin list filters that show those items.

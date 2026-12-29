@@ -49,6 +49,17 @@ class MinifigureType implements CollectableType
         return '#E0B100'; // pokeyellow-dark: LEGO yellow that stays readable on white
     }
 
+    public function getCountCriteria(): array
+    {
+        // Wishlist figures aren't in the collection yet
+        return ['wanted' => false];
+    }
+
+    public function getExtraCount(): ?array
+    {
+        return ['label' => 'on wishlist', 'criteria' => ['wanted' => true]];
+    }
+
     public function getHealthChecks(): array
     {
         $temporary = (int) $this->entity_manager->getRepository(Minifigure::class)->createQueryBuilder('e')

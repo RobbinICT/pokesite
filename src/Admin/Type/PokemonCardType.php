@@ -49,6 +49,16 @@ class PokemonCardType implements CollectableType
         return '#3B4CCA'; // pokeblue
     }
 
+    public function getCountCriteria(): array
+    {
+        return [];
+    }
+
+    public function getExtraCount(): ?array
+    {
+        return null;
+    }
+
     public function getHealthChecks(): array
     {
         return [];

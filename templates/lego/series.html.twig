@@ -9,6 +9,16 @@
     {% set all = groups|reduce((carry, minifigures) => carry|merge(minifigures), []) %}
     {% set wanted = all|filter(m => m.wanted)|length %}
 
+    {# .hide-wishlist hides everything marked .wishlist-only #}
+    <div id="lego-series">
+    <script>
+        try {
+            if (localStorage.getItem('lego-hide-wishlist') === '1') {
+                document.getElementById('lego-series').classList.add('hide-wishlist');
+            }
+        } catch (e) {}
+    </script>
+
     <div class="mb-4 flex flex-wrap items-center gap-3">
         <span class="stat-pill">
             <span class="h-2 w-2 rounded-full bg-pokeyellow"></span>
@@ -21,6 +31,10 @@
                 <span class="h-2 w-2 rounded-full bg-pokered"></span>
                 On wishlist: {{ wanted }}
             </a>
+            <button type="button" class="wishlist-toggle" data-wishlist-toggle aria-pressed="true">
+                <span class="wishlist-toggle__switch"></span>
+                Show wishlist
+            </button>
         {% endif %}
         {% if search_string is not empty %}
             <span class="text-sm text-gray-500 dark:text-gray-400">
@@ -39,6 +53,25 @@
     {% else %}
         {% include 'lego/_groups.html.twig' with { config: config, groups: groups, mark_wanted: true } only %}
     {% endif %}
+    </div>
+
+    <script>
+        (function () {
+            const scope = document.getElementById('lego-series');
+            const toggle = scope.querySelector('[data-wishlist-toggle]');
+            if (!toggle) {
+                return;
+            }
+            toggle.setAttribute('aria-pressed', String(!scope.classList.contains('hide-wishlist')));
+            toggle.addEventListener('click', function () {
+                const hide = scope.classList.toggle('hide-wishlist');
+                toggle.setAttribute('aria-pressed', String(!hide));
+                try {
+                    localStorage.setItem('lego-hide-wishlist', hide ? '1' : '0');
+                } catch (e) {}
+            });
+        })();
+    </script>
 
     {% embed '_components/back_to_top_button.html.twig' %}{% endembed %}
 {% endblock %}

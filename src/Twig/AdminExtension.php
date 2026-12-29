@@ -30,16 +30,19 @@ class AdminExtension extends AbstractExtension
     }
 
     /**
-     * @return list<array{type: \App\Admin\CollectableType, count: int}>
+     * @return list<array{type: \App\Admin\CollectableType, count: int, extra: array{label: string, count: int}|null}>
      */
     public function getCollectables(): array
     {
         $collectables = [];
         foreach ($this->registry->all() as $type)
         {
+            $repository = $this->entity_manager->getRepository($type->getEntityClass());
+            $extra = $type->getExtraCount();
             $collectables[] = [
                 'type' => $type,
-                'count' => $this->entity_manager->getRepository($type->getEntityClass())->count([]),
+                'count' => $repository->count($type->getCountCriteria()),
+                'extra' => $extra ? ['label' => $extra['label'], 'count' => $repository->count($extra['criteria'])] : null,
             ];
         }
 

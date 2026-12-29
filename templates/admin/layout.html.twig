@@ -66,7 +66,11 @@
                            {{ is_active ? 'aria-current="page"' }}>
                             <svg class="h-5 w-5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ entry.type.icon|raw }}</svg>
                             <span class="truncate">{{ entry.type.label }}</span>
-                            <span class="side-nav-count">{{ entry.count|number_format(0, ',', '.') }}</span>
+                            <span class="side-nav-count"
+                                  {% if entry.extra and entry.extra.count %}title="{{ entry.count|number_format(0, ',', '.') }} in collection, {{ entry.extra.count|number_format(0, ',', '.') }} {{ entry.extra.label }}"{% endif %}>
+                                {{- entry.count|number_format(0, ',', '.') -}}
+                                {%- if entry.extra and entry.extra.count %} <span class="opacity-60">+{{ entry.extra.count|number_format(0, ',', '.') }}</span>{% endif -%}
+                            </span>
                         </a>
                     {% endfor %}
                 </nav>

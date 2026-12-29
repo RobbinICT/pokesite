@@ -2,14 +2,16 @@
     Minifigures grouped by series: a tile per series to jump to it, then one
     grid with a header per series.
     Params: config, groups (series => list of Minifigure), mark_wanted (bool): fade
-    wishlist figures and count them separately
+    wishlist figures and count them separately. Wishlist hints are marked
+    .wishlist-only (with a .collection-only stand-in) so a .hide-wishlist
+    ancestor can hide them.
 #}
 <nav class="mb-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6" aria-label="Jump to series">
     {% for series, minifigures in groups %}
         {% set owned = minifigures|filter(m => not m.wanted)|length %}
         {# Show owned figures as the preview when there are any #}
         {% set preview = (owned ? minifigures|filter(m => not m.wanted) : minifigures)|slice(0, 3) %}
-        <a href="#series-{{ loop.index }}" class="series-tile group">
+        <a href="#series-{{ loop.index }}" class="series-tile group {{ mark_wanted and not owned ? 'wishlist-only' }}">
             <span class="series-tile__preview">
                 {% for m in preview %}
                     <img class="series-tile__figure"
@@ -20,8 +22,9 @@
             </span>
             <span class="series-tile__name">{{ series }}</span>
             {% if mark_wanted and owned < minifigures|length %}
-                <span class="series-tile__count">{{ owned }} / {{ minifigures|length }}</span>
-                <span class="series-tile__bar"><span style="width: {{ (owned / minifigures|length * 100)|round }}%"></span></span>
+                <span class="series-tile__count wishlist-only">{{ owned }} / {{ minifigures|length }}</span>
+                <span class="series-tile__bar wishlist-only"><span style="width: {{ (owned / minifigures|length * 100)|round }}%"></span></span>
+                <span class="series-tile__count collection-only">{{ owned }} {{ owned == 1 ? 'figure' : 'figures' }}</span>
             {% else %}
                 <span class="series-tile__count">{{ minifigures|length }} {{ minifigures|length == 1 ? 'figure' : 'figures' }}</span>
             {% endif %}
@@ -32,7 +35,7 @@
 {% for series, minifigures in groups %}
     {% set wanted = minifigures|filter(m => m.wanted)|length %}
     {# Click the header to collapse the series #}
-    <details class="series-group group/series" id="series-{{ loop.index }}" data-series="{{ series }}" open>
+    <details class="series-group group/series {{ mark_wanted and wanted == minifigures|length ? 'wishlist-only' }}" id="series-{{ loop.index }}" data-series="{{ series }}" open>
         <summary class="serie-header serie-header--toggle">
             <svg class="serie-header__chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -40,7 +43,7 @@
             <span class="serie-header__label">{{ series }}</span>
             <span class="serie-header__count">
                 {% if mark_wanted %}
-                    {{ minifigures|length - wanted }} owned{% if wanted %} · {{ wanted }} on wishlist{% endif %}
+                    {{ minifigures|length - wanted }} owned{% if wanted %}<span class="wishlist-only"> · {{ wanted }} on wishlist</span>{% endif %}
                 {% else %}
                     {{ minifigures|length }}
                 {% endif %}
