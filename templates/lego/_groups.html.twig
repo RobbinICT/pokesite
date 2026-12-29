@@ -1,23 +1,42 @@
 {#
-    Minifigures grouped by series: a row of chips to jump to a series, then one
+    Minifigures grouped by series: a tile per series to jump to it, then one
     grid with a header per series.
     Params: config, groups (series => list of Minifigure), mark_wanted (bool): fade
     wishlist figures and count them separately
 #}
-<nav class="mb-5 flex flex-wrap gap-2" aria-label="Jump to series">
+<nav class="mb-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6" aria-label="Jump to series">
     {% for series, minifigures in groups %}
         {% set owned = minifigures|filter(m => not m.wanted)|length %}
-        <a href="#series-{{ loop.index }}" class="series-chip">
-            {{ series }}
-            <span class="series-chip__count">{{ mark_wanted ? owned : minifigures|length }}</span>
+        {# Show owned figures as the preview when there are any #}
+        {% set preview = (owned ? minifigures|filter(m => not m.wanted) : minifigures)|slice(0, 3) %}
+        <a href="#series-{{ loop.index }}" class="series-tile group">
+            <span class="series-tile__preview">
+                {% for m in preview %}
+                    <img class="series-tile__figure"
+                         src="{{ config.getUseLocalMinifigures() == 'true' ? asset('images/lego/' ~ m.identifier|url_encode ~ '.png') : m.url }}"
+                         alt="" loading="lazy"
+                         onerror="this.onerror=null; this.src='/images/placeholder/card_placeholder.png';">
+                {% endfor %}
+            </span>
+            <span class="series-tile__name">{{ series }}</span>
+            {% if mark_wanted and owned < minifigures|length %}
+                <span class="series-tile__count">{{ owned }} / {{ minifigures|length }}</span>
+                <span class="series-tile__bar"><span style="width: {{ (owned / minifigures|length * 100)|round }}%"></span></span>
+            {% else %}
+                <span class="series-tile__count">{{ minifigures|length }} {{ minifigures|length == 1 ? 'figure' : 'figures' }}</span>
+            {% endif %}
         </a>
     {% endfor %}
 </nav>
 
-<div class="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7 2xl:grid-cols-8">
-    {% for series, minifigures in groups %}
-        {% set wanted = minifigures|filter(m => m.wanted)|length %}
-        <div class="serie-header scroll-mt-20" id="series-{{ loop.index }}">
+{% for series, minifigures in groups %}
+    {% set wanted = minifigures|filter(m => m.wanted)|length %}
+    {# Click the header to collapse the series #}
+    <details class="series-group group/series" id="series-{{ loop.index }}" data-series="{{ series }}" open>
+        <summary class="serie-header serie-header--toggle">
+            <svg class="serie-header__chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
             <span class="serie-header__label">{{ series }}</span>
             <span class="serie-header__count">
                 {% if mark_wanted %}
@@ -27,9 +46,45 @@
                 {% endif %}
             </span>
             <span class="serie-header__rule"></span>
+        </summary>
+        <div class="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7 2xl:grid-cols-8">
+            {% for m in minifigures %}
+                {% include 'lego/_card.html.twig' with { config: config, m: m, mark_wanted: mark_wanted } only %}
+            {% endfor %}
         </div>
-        {% for m in minifigures %}
-            {% include 'lego/_card.html.twig' with { config: config, m: m, mark_wanted: mark_wanted } only %}
-        {% endfor %}
-    {% endfor %}
-</div>
+    </details>
+{% endfor %}
+
+<script>
+    // Remember collapsed series per page (by name, so it survives new series).
+    (function () {
+        const key = 'collapsed-series:' + location.pathname;
+        const groups = document.querySelectorAll('.series-group');
+        let collapsed = [];
+        try {
+            collapsed = JSON.parse(localStorage.getItem(key)) || [];
+        } catch (e) {}
+
+        groups.forEach(function (group) {
+            if (collapsed.includes(group.dataset.series)) {
+                group.open = false;
+            }
+            group.addEventListener('toggle', function () {
+                const names = [...groups].filter(g => !g.open).map(g => g.dataset.series);
+                try {
+                    localStorage.setItem(key, JSON.stringify(names));
+                } catch (e) {}
+            });
+        });
+    })();
+
+    // Jumping to a collapsed series opens it again.
+    document.querySelectorAll('.series-tile').forEach(function (tile) {
+        tile.addEventListener('click', function () {
+            const group = document.querySelector(tile.getAttribute('href'));
+            if (group) {
+                group.open = true;
+            }
+        });
+    });
+</script>

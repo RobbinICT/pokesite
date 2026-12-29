@@ -116,6 +116,23 @@
         @apply col-span-full mb-1 mt-4 flex items-center gap-3 first:mt-0;
     }
 
+    /* A collapsible series: <details> with the header as its <summary> */
+    .series-group {
+        @apply mt-4 scroll-mt-20 first:mt-0;
+    }
+
+    .serie-header--toggle {
+        @apply cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden;
+    }
+
+    .series-group:not([open]) > .serie-header--toggle {
+        @apply mb-0 opacity-60 hover:opacity-100;
+    }
+
+    .serie-header__chevron {
+        @apply h-4 w-4 shrink-0 text-gray-400 transition-transform group-open/series:rotate-90;
+    }
+
     .serie-header__label {
         @apply text-base font-bold tracking-tight text-gray-900 dark:text-white;
     }
@@ -124,14 +141,47 @@
         @apply text-xs font-semibold tabular-nums text-gray-500 dark:text-gray-400;
     }
 
-    /* Chips that jump to a series header */
-    .series-chip {
-        @apply inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-semibold text-gray-700
-               transition hover:border-gray-300 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800;
+    /* Tiles that jump to a series header */
+    .series-tile {
+        @apply flex flex-col rounded-xl border border-gray-200 bg-white p-3 shadow-sm transition
+               hover:-translate-y-0.5 hover:border-pokeyellow hover:shadow-md dark:border-gray-800 dark:bg-gray-900 dark:hover:border-pokeyellow;
     }
 
-    .series-chip__count {
-        @apply rounded-full bg-gray-100 px-1.5 text-[11px] tabular-nums text-gray-500 dark:bg-gray-800 dark:text-gray-400;
+    /* A few figures fanned out, the middle one in front */
+    .series-tile__preview {
+        @apply mb-2 flex h-20 items-end justify-center;
+    }
+
+    .series-tile__figure {
+        @apply h-full w-auto max-w-[45%] object-contain transition-transform duration-200;
+    }
+
+    .series-tile__figure:nth-child(1):not(:only-child) {
+        @apply -mr-3 h-[85%] -rotate-6 group-hover:-translate-x-1 group-hover:-rotate-12;
+    }
+
+    .series-tile__figure:nth-child(2) {
+        @apply relative z-10 group-hover:-translate-y-1;
+    }
+
+    .series-tile__figure:nth-child(3) {
+        @apply -ml-3 h-[85%] rotate-6 group-hover:translate-x-1 group-hover:rotate-12;
+    }
+
+    .series-tile__name {
+        @apply truncate text-sm font-bold tracking-tight text-gray-900 dark:text-white;
+    }
+
+    .series-tile__count {
+        @apply text-xs font-semibold tabular-nums text-gray-500 dark:text-gray-400;
+    }
+
+    .series-tile__bar {
+        @apply mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800;
+    }
+
+    .series-tile__bar > span {
+        @apply block h-full rounded-full bg-pokeyellow;
     }
 
     .serie-header__rule {
