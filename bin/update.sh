@@ -1,7 +1,7 @@
 #!/bin/bash
-# Updates a running docker install (e.g. the Pi) to the latest code:
-# pulls, installs dependencies, rebuilds assets, migrates and clears the cache.
-# Usage: bin/update.sh
+# Brings a running docker install (e.g. the Pi) in line with freshly pulled code:
+# installs dependencies, rebuilds assets, migrates and clears the cache.
+# Usage: git pull && bin/update.sh
 set -e
 
 cd "$(dirname "$0")/.."
@@ -12,9 +12,6 @@ if [ "$(id -u)" -ne 0 ]; then
     SUDO="sudo"
 fi
 COMPOSE="$SUDO docker compose"
-
-echo "> Pulling latest code..."
-git pull --ff-only
 
 echo "> Installing Composer dependencies..."
 $COMPOSE exec -T php composer install --prefer-dist --no-progress --no-interaction
