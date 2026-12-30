@@ -21,25 +21,31 @@
 
     <div class="mb-4 flex flex-wrap items-center gap-3">
         <span class="stat-pill">
-            <span class="h-2 w-2 rounded-full bg-pokeyellow"></span>
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
             Minifigures: {{ all|length - wanted }}
         </span>
         {# Series with only wishlist figures don't count as collected #}
-        <span class="stat-pill">Series: {{ groups|filter(minifigures => minifigures|filter(m => not m.wanted)|length > 0)|length }}</span>
+        <span class="stat-pill">
+            <span class="h-2 w-2 rounded-full bg-pokeyellow"></span>
+            Series: {{ groups|filter(minifigures => minifigures|filter(m => not m.wanted)|length > 0)|length }}
+        </span>
         {% if wanted %}
-            <a href="{{ path('lego_wishlist') }}" class="stat-pill hover:bg-gray-200 dark:hover:bg-gray-700">
+            <a href="{{ path('lego_wishlist') }}" class="stat-pill wishlist-only hover:bg-gray-200 dark:hover:bg-gray-700">
                 <span class="h-2 w-2 rounded-full bg-pokered"></span>
                 On wishlist: {{ wanted }}
             </a>
-            <button type="button" class="wishlist-toggle" data-wishlist-toggle aria-pressed="true">
-                <span class="wishlist-toggle__switch"></span>
-                Show wishlist
-            </button>
         {% endif %}
         {% if search_string is not empty %}
             <span class="text-sm text-gray-500 dark:text-gray-400">
                 Results for <span class="font-semibold text-gray-800 dark:text-gray-200">"{{ search_string }}"</span>
             </span>
+        {% endif %}
+        {# Pinned right so hiding the wishlist pill doesn't move it #}
+        {% if wanted %}
+            <button type="button" class="wishlist-toggle ml-auto" data-wishlist-toggle aria-pressed="true">
+                <span class="wishlist-toggle__switch"></span>
+                Show wishlist
+            </button>
         {% endif %}
     </div>
 

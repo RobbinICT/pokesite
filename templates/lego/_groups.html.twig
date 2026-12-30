@@ -32,6 +32,10 @@
     {% endfor %}
 </nav>
 
+<div class="mb-2 flex justify-end">
+    <button type="button" class="btn btn--ghost px-3 py-1 text-xs" data-collapse-all>Collapse all</button>
+</div>
+
 {% for series, minifigures in groups %}
     {% set wanted = minifigures|filter(m => m.wanted)|length %}
     {# Click the header to collapse the series #}
@@ -68,6 +72,15 @@
             collapsed = JSON.parse(localStorage.getItem(key)) || [];
         } catch (e) {}
 
+        // One button: collapses everything while any series is open, else expands everything.
+        const button = document.querySelector('[data-collapse-all]');
+        function anyOpen() {
+            return [...groups].some(g => g.open);
+        }
+        function updateButton() {
+            button.textContent = anyOpen() ? 'Collapse all' : 'Expand all';
+        }
+
         groups.forEach(function (group) {
             if (collapsed.includes(group.dataset.series)) {
                 group.open = false;
@@ -77,7 +90,14 @@
                 try {
                     localStorage.setItem(key, JSON.stringify(names));
                 } catch (e) {}
+                updateButton();
             });
+        });
+
+        updateButton();
+        button.addEventListener('click', function () {
+            const open = !anyOpen();
+            groups.forEach(g => g.open = open);
         });
     })();
 
